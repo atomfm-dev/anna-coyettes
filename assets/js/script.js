@@ -197,3 +197,19 @@ if (eventCarousel) {
     }
   }, { passive: true });
 }
+
+if (
+  'serviceWorker' in navigator
+  && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')
+) {
+  const scriptUrl = document.currentScript && document.currentScript.src;
+
+  if (scriptUrl) {
+    const appRoot = new URL('../../', scriptUrl);
+    navigator.serviceWorker.register(new URL('service-worker.js', appRoot), {
+      scope: appRoot.pathname,
+    }).catch((error) => {
+      console.error('Service worker registration failed:', error);
+    });
+  }
+}
