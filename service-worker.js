@@ -1,4 +1,6 @@
-const CACHE_NAME = 'anna-coyettes-shell-v1';
+const CACHE_NAME = 'anna-coyettes-shell-v2';
+const ASSET_CACHE_NAME = 'anna-coyettes-assets-v1';
+const MAX_CACHED_ASSETS = 100;
 const APP_ROOT = new URL(self.registration.scope);
 const SHELL_FILES = [
   './',
@@ -25,7 +27,10 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((cacheNames) => Promise.all(
         cacheNames
-          .filter((cacheName) => cacheName.startsWith('anna-coyettes-') && cacheName !== CACHE_NAME)
+          .filter((cacheName) => (
+            cacheName.startsWith('anna-coyettes-')
+            && ![CACHE_NAME, ASSET_CACHE_NAME].includes(cacheName)
+          ))
           .map((cacheName) => caches.delete(cacheName)),
       ))
       .then(() => self.clients.claim()),
@@ -41,24 +46,68 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (request.mode === 'navigate') {
+    const networkResponsePromise = fetch(request);
+
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const responseCopy = response.clone();
-            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, responseCopy)));
+      networkResponsePromise.catch(async () => (
+        await caches.match(request)
+        || await caches.match(new URL('offline.html', APP_ROOT))
+      )),
+    );
+    event.waitUntil(
+      networkResponsePromise.then(async (response) => {
+        if (response.ok) {
+          try {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(request, response.clone());
+          } catch (error) {
+            console.error('Page cache update failed:', request.url, error);
           }
-          return response;
-        })
-        .catch(async () => (
-          await caches.match(request)
-          || await caches.match(new URL('offline.html', APP_ROOT))
-        )),
+        }
+      }, () => undefined),
     );
     return;
   }
 
+  if (['video', 'audio'].includes(request.destination)) {
+    event.respondWith(fetch(new Request(request, { cache: 'no-cache' })));
+    return;
+  }
+
+  if (!['image', 'style', 'script', 'font'].includes(request.destination)) {
+    return;
+  }
+
+  const cachePromise = caches.open(ASSET_CACHE_NAME);
+  const cachedResponsePromise = cachePromise.then((cache) => cache.match(request));
+  const refreshPromise = cachePromise.then((cache) => (
+    fetch(new Request(request, { cache: 'no-cache' }))
+      .then(async (response) => {
+        try {
+          if (response.ok && response.type === 'basic') {
+            await cache.put(request, response.clone());
+            const keys = await cache.keys();
+            if (keys.length > MAX_CACHED_ASSETS) {
+              await Promise.all(keys.slice(0, keys.length - MAX_CACHED_ASSETS).map((key) => cache.delete(key)));
+            }
+          } else if (response.status === 404 || response.status === 410) {
+            await cache.delete(request);
+          }
+        } catch (error) {
+          console.error('Asset cache update failed:', request.url, error);
+        }
+        return response;
+      })
+  ));
+
   event.respondWith(
-    caches.match(request).then((cachedResponse) => cachedResponse || fetch(request)),
+    cachedResponsePromise.then((cachedResponse) => cachedResponse || refreshPromise),
+  );
+  event.waitUntil(
+    cachedResponsePromise.then((cachedResponse) => (
+      cachedResponse
+        ? refreshPromise.catch((error) => console.error('Cached asset refresh failed:', request.url, error))
+        : undefined
+    )),
   );
 });

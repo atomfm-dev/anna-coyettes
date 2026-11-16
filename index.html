@@ -18,7 +18,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="assets/logos/app-icon-192.png" />
     <meta name="theme-color" content="#341d51" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Anna Coyettes" />
     <link rel="stylesheet" href="assets/css/styles.css" />
@@ -119,27 +119,27 @@
         </div>
       </section> -->
 
-      <section class="section">
+      <section class="section get-involved-section" data-scroll-reveal-group>
         <div class="container">
-          <div class="section-heading compact">
+          <div class="section-heading compact" data-scroll-reveal>
             <span class="eyebrow eyebrow-purple">Get Involved</span>
             <h2>Find your way into the action</h2>
           </div>
 
           <div class="event-grid">
-            <article class="event-card">
+            <article class="event-card" data-scroll-reveal>
               <h3>Interested in joining?</h3>
               <p>Find out how to become a member of the Coyettes.</p>
               <!-- <a href="events/">Explore Events</a> -->
               <a class="pathway-link" href="join/">Join the Coyettes <span aria-hidden="true">&rarr;</span></a>
             </article>
-            <article class="event-card">
+            <article class="event-card" data-scroll-reveal>
               <h3>See us perform</h3>
               <p>Explore upcoming events and catch the Coyettes.</p>
               <!-- <a href="team/">Meet the Coyettes</a> -->
               <a class="pathway-link" href="events/">View Events <span aria-hidden="true">&rarr;</span></a>
             </article>
-            <article class="event-card">
+            <article class="event-card" data-scroll-reveal>
               <h3>Support the Dancers</h3>
               <p>Discover ways to get involved and help create opportunities for our student-athletes.</p>
               <!-- <a href="support/">Support Us</a> -->
@@ -239,11 +239,11 @@
               <div class="upcoming-carousel-viewport" tabindex="0" aria-label="Event details. Use the left and right arrow keys to browse.">
                 <div class="upcoming-carousel-track">
                   <article class="upcoming-event-card" role="group" aria-roledescription="slide">
-                    <span class="event-date">Nov 7 · 11am</span>
-                    <h3>Veterans Day Parade</h3>
-                    <p>Cheer on the Coyettes as they march in honor of our veterans.</p>
-                    <p class="event-location"><strong>Location:</strong> Downtown Anna</p>
-                    <a class="event-link" href="events/#veterans-day-parade">Event details</a>
+                    <span class="event-date">Nov 21 · 8pm</span>
+                    <h3>TCU vs. Utah Football Game</h3>
+                    <p>The Coyettes will perform on the field during halftime.</p>
+                    <p class="event-location"><strong>Location:</strong> Amon G. Carter Stadium, Fort Worth</p>
+                    <a class="event-link" href="events/#tcu-utah-game">Event details</a>
                   </article>
                   <article class="upcoming-event-card" role="group" aria-roledescription="slide">
                     <span class="event-date">Nov 28 · 10am–1:30pm</span>
@@ -252,13 +252,20 @@
                     <p class="event-location"><strong>Location:</strong> Anna High School (AHS)</p>
                     <a class="event-link" href="events/#fall-dance-party">Details &amp; flyer</a>
                   </article>
+                  <article class="upcoming-event-card" role="group" aria-roledescription="slide">
+                    <span class="event-date">Dec 5 · 3–4pm</span>
+                    <h3>Downtown Anna Christmas Parade</h3>
+                    <p>Enjoy Christmas movie-inspired floats, lights, music, and holiday magic, followed by the City of Anna tree lighting.</p>
+                    <p class="event-location"><strong>Location:</strong> Downtown Anna</p>
+                    <a class="event-link" href="events/#christmas-parade">Event details</a>
+                  </article>
                 </div>
               </div>
               <div class="upcoming-carousel-controls">
                 <button class="carousel-arrow" type="button" data-event-previous aria-label="Show previous event">
                   <span aria-hidden="true">&larr;</span>
                 </button>
-                <span class="carousel-status" data-event-status aria-live="polite">Event 1 of 2</span>
+                <span class="carousel-status" data-event-status aria-live="polite">Event 1 of 3</span>
                 <button class="carousel-arrow" type="button" data-event-next aria-label="Show next event">
                   <span aria-hidden="true">&rarr;</span>
                 </button>
